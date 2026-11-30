@@ -2,6 +2,8 @@
 
 Implementation and experimental data for **SDN-BBMM: A Secure Software-Defined Broadcast Management Architecture for BACnet/IP Building Automation Networks**.
 
+The associated manuscript is not yet published. Citation details will be updated when available.
+
 The repository contains the proposed BACnet-aware Ryu controller (B3), the traditional BBMD (B1), the traditional SDN baseline (B2), Mininet experiment code, scenario policies, endpoint loggers, and the raw sender, receiver and controller measurements for the reported batch. Analysis scripts and aggregated reports are not included.
 
 ## Contents
@@ -36,4 +38,8 @@ This creates new run folders under `mininet_runs/` and records their batch statu
 
 The B1 BAS endpoint observes local broadcast on the BBMD subnet; AHU and Lighting follow the remote BBMD path. The three topologies and forwarding paths differ. Mininet nodes share the host clock and resources. Packet-in handler timing is separately instrumented for B3; process CPU/RSS cover B1's BBMD or B2/B3's Ryu process, not all host resources. Identical S05 packets cannot be individually matched; use the separately identified probes for delay analysis.
 
-See `DATA_DICTIONARY.md` and `ENVIRONMENT.md`. Licensing is not yet selected; see `LICENSE_STATUS.md`.
+See `DATA_DICTIONARY.md` and `ENVIRONMENT.md`.
+
+## Licenses
+
+The source code, configuration files and project documentation are licensed under the MIT License; see `LICENSE`. The experimental measurements and associated metadata in `results/` are licensed under CC BY 4.0; see `LICENSE-DATA.md`. Source code and configuration files in `controller_snapshot/` remain under the MIT License. Third-party dependencies are subject to their own licenses.
