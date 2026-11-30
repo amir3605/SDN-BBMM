@@ -1,0 +1,11 @@
+{
+  "architecture": "B3",
+  "scenario": "S04",
+  "run_id": "20261118T082114871748Z-main-r03",
+  "duration_seconds": 100.0,
+  "delay_seconds": 5.0,
+  "rate_override_pps": null,
+  "source_ip": "10.10.1.100",
+  "scenario_policy_sha256": "a7f2058857df257bba7ea90f4cbd397d7695d916d2f4e7e334f31e76cc3cd8a1",
+  "note": "Policy is applied only for B3; verify forwarding and FDT in architecture logs."
+}

@@ -1,0 +1,14 @@
+{
+  "run_id": "20261118T082114871748Z-main-r03",
+  "scenario": "S04",
+  "architecture": "B3",
+  "role": "ahu",
+  "duration_sec": 0,
+  "total_received": 0,
+  "test_received": 0,
+  "management_or_other_received": 0,
+  "receive_errors": 0,
+  "registration_sent": 1,
+  "registration_errors": 0,
+  "events_file": "s04_b3_20261118T082114871748Z-main-r03_ahu_receiver_events.csv"
+}

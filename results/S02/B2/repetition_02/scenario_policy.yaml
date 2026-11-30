@@ -1,0 +1,180 @@
+# S02: Invalid BVLL validation
+# Copy to sdn_controller/bbmm/policy.yaml and restart the controller.
+# Current policy.py uses its own rate-limiter defaults, not the YAML rate fields.
+# ==============================================================================
+# BACnet/IP SDN Security Policy Configuration - S02 (B3)
+# Framework: ISA/IEC 62443 & NIST SP 800-82 R3 (Fail-Closed / Default-Deny)
+# ==============================================================================
+version: "2.0"
+
+# Core Engine Behavioral Controls
+fail_closed: true
+default_deny: true
+enable_structured_logging: true
+default_action: "deny"
+
+# ------------------------------------------------------------------------------
+# 1. Transport & Network Parameters
+# ------------------------------------------------------------------------------
+udp_port: 47808
+max_payload_len: 1497
+
+# ------------------------------------------------------------------------------
+# 2. Security Zones Definition
+# ------------------------------------------------------------------------------
+zones:
+  management_zone:
+    - "10.10.3.0/24"
+  hvac_zone:
+    - "10.10.4.0/24"
+  lighting_zone:
+    - "10.10.5.0/24"
+  testbench_zone:
+    - "10.10.1.0/24"
+    - "10.10.6.0/24"
+
+# ------------------------------------------------------------------------------
+# 3. Global IP & Endpoint Access Control Lists
+# ------------------------------------------------------------------------------
+allowed_ips: []
+denied_ips: []
+
+allowed_networks:
+  - "10.10.3.0/24"
+  - "10.10.4.0/24"
+  - "10.10.5.0/24"
+  - "10.10.1.100/32"
+  - "10.10.6.0/24"
+
+denied_networks: []
+allowed_sources: []
+denied_sources: []
+allowed_destinations: []
+denied_destinations: []
+
+# ------------------------------------------------------------------------------
+# 4. BVLL Function Layer Security
+# ------------------------------------------------------------------------------
+allowed_functions:
+  - 0x00  # BVLL_RESULT
+  - 0x01  # BVLL_WRITE_BROADCAST_DISTRIBUTION_TABLE
+  - 0x02  # BVLL_READ_BROADCAST_DISTRIBUTION_TABLE
+  - 0x04  # BVLL_FORWARDED_NPDU
+  - 0x05  # BVLL_REGISTER_FOREIGN_DEVICE
+  - 0x06  # BVLL_READ_FOREIGN_DEVICE_TABLE
+  - 0x07  # BVLL_DELETE_FOREIGN_DEVICE_TABLE_ENTRY
+  - 0x09  # BVLL_DISTRIBUTE_BROADCAST_TO_NETWORK
+  - 0x0A  # BVLL_ORIGINAL_UNICAST_NPDU
+  - 0x0B  # BVLL_ORIGINAL_BROADCAST_NPDU
+
+denied_functions: []
+
+# FDT Lifecycle Constraints
+min_registration_ttl: 30
+max_registration_ttl: 3600
+
+# Rate Limiting & Token Bucket Quotas
+registration_rate: 20.0
+registration_capacity: 100.0
+broadcast_rate: 1200.0
+broadcast_capacity: 100.0
+max_packets_per_sec: 1000
+
+per_source_enabled: true
+per_source_reg_rate: 30.0
+per_source_reg_capacity: 300.0
+per_source_bcast_rate: 100.0
+per_source_bcast_capacity: 200.0
+
+# ------------------------------------------------------------------------------
+# 5. NPDU Layer Security
+# ------------------------------------------------------------------------------
+npdu_policy_enabled: true
+max_hop_count: 255
+min_hop_count: 1
+allow_network_layer_messages: true
+
+allowed_network_message_types:
+  - 0  # Who-Is-Router-To-Network
+  - 1  # I-Am-Router-To-Network
+  - 2  # I-Could-Be-Router-To-Network
+  - 3  # Reject-Message-To-Network
+  - 4  # Router-Busy-To-Network
+  - 5  # Router-Available-To-Network
+  - 6  # Initialize-Routing-Table
+
+# ------------------------------------------------------------------------------
+# 6. APDU Layer DPI
+# ------------------------------------------------------------------------------
+apdu_policy_enabled: true
+allow_segmented_apdu: true
+max_allowed_apdu_length: 1476
+
+allowed_apdu_pdu_types: [0, 1, 2, 3, 4, 5, 6, 7]
+allowed_confirmed_services: [12, 14, 15, 16]
+allowed_unconfirmed_services: [0, 1, 2, 8]
+
+# ------------------------------------------------------------------------------
+# 7. Conduit Access Matrix
+# ------------------------------------------------------------------------------
+conduits:
+  # Management <-> Lighting
+  - name: "Management-to-Lighting"
+    src_zone: "management_zone"
+    dst_zone: "lighting_zone"
+    action: "allow"
+
+  - name: "Lighting-to-Management"
+    src_zone: "lighting_zone"
+    dst_zone: "management_zone"
+    action: "allow"
+
+  # Management <-> HVAC
+  - name: "Management-to-HVAC"
+    src_zone: "management_zone"
+    dst_zone: "hvac_zone"
+    action: "allow"
+
+  - name: "HVAC-to-Management"
+    src_zone: "hvac_zone"
+    dst_zone: "management_zone"
+    action: "allow"
+
+  # Allow testbench broadcasts to the BAS endpoint in S01-S06.
+  - name: "Testbench-to-Management"
+    src_zone: "testbench_zone"
+    dst_zone: "management_zone"
+    action: "allow"
+
+  # Testbench to HVAC and Lighting
+  - name: "Testbench-to-HVAC"
+    src_zone: "testbench_zone"
+    dst_zone: "hvac_zone"
+    action: "allow"
+
+  - name: "Testbench-to-Lighting"
+    src_zone: "testbench_zone"
+    dst_zone: "lighting_zone"
+    action: "allow"
+
+  # Return traffic toward Testbench
+  - name: "HVAC-to-Testbench"
+    src_zone: "hvac_zone"
+    dst_zone: "testbench_zone"
+    action: "allow"
+
+  - name: "Lighting-to-Testbench"
+    src_zone: "lighting_zone"
+    dst_zone: "testbench_zone"
+    action: "allow"
+
+  # Explicit isolation between HVAC and Lighting
+  - name: "Lighting-to-HVAC"
+    src_zone: "lighting_zone"
+    dst_zone: "hvac_zone"
+    action: "deny"
+
+  - name: "HVAC-to-Lighting"
+    src_zone: "hvac_zone"
+    dst_zone: "lighting_zone"
+    action: "deny"

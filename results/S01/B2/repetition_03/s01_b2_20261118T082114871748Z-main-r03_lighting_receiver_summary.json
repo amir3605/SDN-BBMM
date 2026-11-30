@@ -1,0 +1,14 @@
+{
+  "run_id": "20261118T082114871748Z-main-r03",
+  "scenario": "S01",
+  "architecture": "B2",
+  "role": "lighting",
+  "duration_sec": 0,
+  "total_received": 100,
+  "test_received": 100,
+  "management_or_other_received": 0,
+  "receive_errors": 0,
+  "registration_sent": 0,
+  "registration_errors": 0,
+  "events_file": "s01_b2_20261118T082114871748Z-main-r03_lighting_receiver_events.csv"
+}

@@ -1,0 +1,226 @@
+# ==============================================================================
+# BACnet/IP SDN Security Policy Configuration
+# Framework: ISA/IEC 62443 & NIST SP 800-82 R3 (Fail-Closed / Default-Deny)
+# ==============================================================================
+
+version: "2.0"
+
+# Core Engine Behavioral Controls
+fail_closed: true
+default_deny: true
+enable_structured_logging: true
+default_action: "deny"
+
+# ------------------------------------------------------------------------------
+# 1. Transport & Network Parameters
+# ------------------------------------------------------------------------------
+udp_port: 47808
+max_payload_len: 1497
+
+# ------------------------------------------------------------------------------
+# 2. Security Zones Definition (ISA/IEC 62443)
+# ------------------------------------------------------------------------------
+zones:
+  management_zone:
+    - "10.10.3.0/24"
+  hvac_zone:
+    - "10.10.4.0/24"
+  lighting_zone:
+    - "10.10.5.0/24"
+  testbench_zone:
+    - "10.10.1.0/24"
+
+# ------------------------------------------------------------------------------
+# 3. Global IP & Endpoint Access Control Lists (Layer 3)
+# ------------------------------------------------------------------------------
+allowed_ips: []
+denied_ips: []
+allowed_networks:
+  - "10.10.3.0/24"
+  - "10.10.4.0/24"
+  - "10.10.5.0/24"
+  - "10.10.1.100"       # Testbench / Traffic Generator Interface
+
+denied_networks: []
+allowed_sources: []
+denied_sources: []
+allowed_destinations: []
+denied_destinations: []
+
+# ------------------------------------------------------------------------------
+# 4. BVLL Function Layer Security (Annex J Inspection)
+# ------------------------------------------------------------------------------
+allowed_functions:
+  - 0x00  # BVLL_RESULT
+  - 0x01  # BVLL_WRITE_BROADCAST_DISTRIBUTION_TABLE
+  - 0x02  # BVLL_READ_BROADCAST_DISTRIBUTION_TABLE
+  - 0x04  # BVLL_FORWARDED_NPDU
+  - 0x05  # BVLL_REGISTER_FOREIGN_DEVICE
+  - 0x06  # BVLL_READ_FOREIGN_DEVICE_TABLE
+  - 0x07  # BVLL_DELETE_FOREIGN_DEVICE_TABLE_ENTRY
+  - 0x09  # BVLL_DISTRIBUTE_BROADCAST_TO_NETWORK
+  - 0x0A  # BVLL_ORIGINAL_UNICAST_NPDU
+  - 0x0B  # BVLL_ORIGINAL_BROADCAST_NPDU
+
+denied_functions: []
+
+# FDT Lifecycle Constraints
+min_registration_ttl: 30
+max_registration_ttl: 3600
+
+# Rate Limiting & Token Bucket Quotas
+registration_rate: 10.0
+registration_capacity: 50.0
+broadcast_rate: 1200.0
+broadcast_capacity: 50.0
+max_packets_per_sec: 500
+
+per_source_enabled: true
+per_source_reg_rate: 30.0
+per_source_reg_capacity: 300.0
+per_source_bcast_rate: 5.0
+per_source_bcast_capacity: 10.0
+max_registers_per_source_per_minute: 60.0
+max_broadcasts_per_source_per_minute: 300.0
+
+# ------------------------------------------------------------------------------
+# 5. NPDU Layer Security & DPI (Network Layer Base Policies)
+# ------------------------------------------------------------------------------
+npdu_policy_enabled: true
+allowed_destination_networks: []
+denied_destination_networks: []
+allowed_source_networks: []
+denied_source_networks: []
+max_hop_count: 255
+min_hop_count: 1
+allow_network_layer_messages: true
+
+allowed_network_message_types:
+  - 0   # Who-Is-Router-To-Network
+  - 1   # I-Am-Router-To-Network
+  - 2   # I-Could-Be-Router-To-Network
+  - 3   # Reject-Message-To-Network
+  - 4   # Router-Busy-To-Network
+  - 5   # Router-Available-To-Network
+  - 6   # Initialize-Routing-Table
+
+# ------------------------------------------------------------------------------
+# 6. Global APDU Layer DPI (Application Layer Base Policies)
+# ------------------------------------------------------------------------------
+apdu_policy_enabled: true
+allow_segmented_apdu: true
+max_allowed_apdu_length: 1476
+
+# Allowed PDU Types: 0=Confirmed-Req, 1=Unconfirmed-Req, 2=SimpleACK, 3=ComplexACK, 4=SegmentACK, 5=Error, 6=Reject, 7=Abort
+allowed_apdu_pdu_types:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+denied_apdu_pdu_types: []
+
+# Global Confirmed Services
+allowed_confirmed_services:
+  - 12  # ReadProperty
+  - 14  # ReadPropertyMultiple
+  - 15  # WriteProperty
+  - 16  # WritePropertyMultiple
+denied_confirmed_services: []
+
+# Global Unconfirmed Services (service 4 added for scenario 8)
+allowed_unconfirmed_services:
+  - 0   # I-Am
+  - 1   # I-Have
+  - 2   # UnconfirmedCOVNotification
+  - 4   # UnconfirmedPrivateTransfer (Scenario 7 S07)
+  - 8   # Who-Is
+denied_unconfirmed_services: []
+
+# ------------------------------------------------------------------------------
+# 7. Security Conduits (Inter-Zone Communications)
+# ------------------------------------------------------------------------------
+conduits:
+  # Conduit 1: Management Zone -> Lighting Zone
+  - name: "Management-to-Lighting"
+    src_zone: "management_zone"
+    dst_zone: "lighting_zone"
+    action: "allow"
+    allowed_network_message_types: [0]
+    denied_network_message_types: [6]
+    max_hop_count: 255
+    allowed_apdu_pdu_types: [0, 1, 2, 3]
+    allow_segmented_apdu: true
+    allowed_confirmed_services: [12, 14, 15, 16]
+    allowed_unconfirmed_services: [0, 8]
+
+  # Conduit 2: Lighting Zone -> Management Zone
+  - name: "Lighting-to-Management"
+    src_zone: "lighting_zone"
+    dst_zone: "management_zone"
+    action: "allow"
+    allowed_network_message_types: [0]
+    denied_network_message_types: [6]
+    max_hop_count: 255
+    allowed_apdu_pdu_types: [0, 1, 2, 3, 4, 5, 6, 7]
+    allow_segmented_apdu: true
+    allowed_confirmed_services: [12, 14, 15, 16]
+    allowed_unconfirmed_services: [0, 1, 2, 8]
+
+  # Conduit 3: Management Zone -> HVAC Zone (Strictly Denied)
+  - name: "Management-to-HVAC"
+    src_zone: "management_zone"
+    dst_zone: "hvac_zone"
+    action: "deny"
+
+  # Conduit 4: HVAC Zone -> Management Zone (Strictly Denied)
+  - name: "HVAC-to-Management"
+    src_zone: "hvac_zone"
+    dst_zone: "management_zone"
+    action: "deny"
+
+  # Conduit 5: Inter-Subsystem Isolation (Lighting <-> HVAC)
+  - name: "Lighting-to-HVAC"
+    src_zone: "lighting_zone"
+    dst_zone: "hvac_zone"
+    action: "deny"
+
+  - name: "HVAC-to-Lighting"
+    src_zone: "hvac_zone"
+    dst_zone: "lighting_zone"
+    action: "deny"
+
+  # Conduit 6: Testbench Zone -> Management Zone (Allowed for S07)
+  - name: "Testbench-to-Management"
+    src_zone: "testbench_zone"
+    dst_zone: "management_zone"
+    action: "allow"
+    max_hop_count: 255
+    allowed_apdu_pdu_types: [0, 1, 2, 3, 4, 5, 6, 7]
+    allow_segmented_apdu: true
+    allowed_unconfirmed_services:
+      - 0   # I-Am
+      - 4   # UnconfirmedPrivateTransfer (Scenario 7 S07)
+      - 8   # Who-Is
+
+  # Conduit 7: Testbench Zone -> Lighting Zone (Allowed for S07)
+  - name: "Testbench-to-Lighting"
+    src_zone: "testbench_zone"
+    dst_zone: "lighting_zone"
+    action: "allow"
+    max_hop_count: 255
+    allowed_apdu_pdu_types: [0, 1, 2, 3, 4, 5, 6, 7]
+    allow_segmented_apdu: true
+    allowed_unconfirmed_services:
+      - 0   # I-Am
+      - 4   # UnconfirmedPrivateTransfer (Scenario 7 S07)
+      - 8   # Who-Is
+
+  # Conduit 8: Testbench Zone -> HVAC Zone (Strictly Denied for S07 Segregation)
+  - name: "Testbench-to-HVAC"
+    src_zone: "testbench_zone"
+    dst_zone: "hvac_zone"
+    action: "deny"

@@ -1,0 +1,2 @@
+run_id,scenario,architecture,role,event_type,rx_timestamp_unix_ns,rx_monotonic_ns,tx_timestamp_unix_ns,elapsed_ns,destination_ip,destination_port,sender_ip,sender_port,origin_ip,origin_port,bvll_function,service_choice,stream,sequence,packet_key,packet_type,payload_len,payload_hex,status,error
+20261118T082114871748Z-main-r04,S03,B3,ahu,registration_tx,,,1795001147339377006,,10.10.4.1,47808,,,,,,,,,,,6,81050006012c,sent_to_local_socket,

@@ -1,0 +1,7 @@
+# Environment and reproducibility
+
+The paper describes an Ubuntu 24.04.1 LTS virtual machine on VMware, with four virtual processors, approximately 8,200 MB RAM, and an 80-GB virtual disk. The host was reported as Windows 11 Pro with an Intel Core i7-10700 and 32 GB RAM. The experiments use Mininet, Open vSwitch, Python and Ryu/OpenFlow. Exact installed package versions at the original execution time were not captured as a complete lockfile; do not infer them from versions installed later.
+
+The runner calls `/usr/bin/python3` for Mininet and the sender/receiver processes. It expects `venv_native/bin/ryu-manager` for B2 and B3. Ryu, its dependencies, PyYAML, Mininet, and Open vSwitch must be installed in compatible environments; Redis support is optional for the baseline event publisher. The virtual environment and third-party wheels are not included. Network setup and execution require appropriate administrator privileges.
+
+The top-level runner was modified for this distribution to remove its calls to analysis scripts and report generation. The dataset consists of observations from the earlier experiment, not a claim that the modified runner or current dependencies reproduce its timing values exactly. The B3 per-run controller snapshots, scenario policies and manifests are retained for provenance. System scheduling, logging, host load and shared Mininet resources affect results.

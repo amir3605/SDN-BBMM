@@ -1,0 +1,21 @@
+{
+  "run_id": "20261118T082114871748Z-main-r04",
+  "scenario": "S05",
+  "architecture": "B3",
+  "duration_s": 100.0,
+  "delay_s": 5.0,
+  "rate_pps": 20.0,
+  "source_ip": "10.10.1.100",
+  "source_port": 33232,
+  "destination_ip": "255.255.255.255",
+  "attempted": 2000,
+  "sent_to_local_socket": 2000,
+  "send_errors": 0,
+  "interrupted": false,
+  "target_count": 2000,
+  "actual_send_span_s": 100.171695,
+  "s05_target_total": 2000,
+  "s05_probe_interval_s": 2,
+  "events_file": "/home/mosavi/sdn-bacnet2/mininet_runs/s05_b3_20261118T082114871748Z-main-r04/s05_b3_20261118T082114871748Z-main-r04_sender_events.csv",
+  "note": "Send/receive difference is end-to-end latency, not controller CPU processing time."
+}

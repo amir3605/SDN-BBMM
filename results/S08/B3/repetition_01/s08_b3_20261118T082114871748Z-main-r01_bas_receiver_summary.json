@@ -1,0 +1,14 @@
+{
+  "run_id": "20261118T082114871748Z-main-r01",
+  "scenario": "S08",
+  "architecture": "B3",
+  "role": "bas",
+  "duration_sec": 0,
+  "total_received": 100,
+  "test_received": 100,
+  "management_or_other_received": 0,
+  "receive_errors": 0,
+  "registration_sent": 1,
+  "registration_errors": 0,
+  "events_file": "s08_b3_20261118T082114871748Z-main-r01_bas_receiver_events.csv"
+}
